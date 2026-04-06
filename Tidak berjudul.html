@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapXXX Message Editor</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+#scroll-indicator {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 100vh;
+  background: rgba(255,255,255,0.08);
+  z-index: 9999;
+}
+#scroll-bar {
+  width: 100%;
+  height: 0%;
+  background: #00f0ff;
+  border-radius: 4px;
+}
+
+body {
+  margin: 0;
+  padding-top: 56px;
+  background: #0b1020;
+  color: #e0e0ff;
+  font-family: monospace;
+}
+
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #141a33;
+  border-bottom: 2px solid #3fa9f5;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+button {
+  background: #3fa9f5;
+  color: #000;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+label {
+  display: block;
+  margin: 16px;
+  padding: 16px;
+  border: 2px dashed #444;
+  border-radius: 10px;
+  text-align: center;
+}
+
+input[type=file] {
+  margin: 0 16px;
+}
+
+.block {
+  margin: 14px;
+  padding: 10px;
+  border: 2px solid #3fa9f5;
+  border-radius: 10px;
+  background: #10162e;
+}
+
+.path {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 6px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  background: #050816;
+  color: #eaffff;
+  border: 2px solid #3fa9f5;
+  border-radius: 6px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.notice {
+  padding: 16px;
+  color: #ff7777;
+}
+
+.pixel-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+</style>
+</head>
+
+<body>
+
+<div id="scroll-indicator"><div id="scroll-bar"></div></div>
+
+<header>
+  <div class="pixel-title">MASSAGE.JSON</div>
+  <button onclick="save()">SAVE</button>
+</header>
+
+<label for="file">
+  Tap untuk memilih MapXXX.json<br>
+  <small>(Android aman, tanpa drag & drop)</small>
+</label>
+<input id="file" type="file" accept="application/json">
+
+<div id="out"></div>
+
+<script>
+/* === SCROLL INDICATOR === */
+window.addEventListener("scroll", () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  document.getElementById("scroll-bar").style.height = percent + "%";
+});
+
+let data = null;
+let fileName = "map.json";
+
+/* === HIDE RPG CODES VISUALLY === */
+function hideCodes(text) {
+  return text
+    .replace(/\\c\[\d+\]/gi, "")
+    .replace(/\\v\[\d+\]/gi, "")
+    .replace(/\\js\[[^\]]+\]/gi, "")
+    .replace(/\\n/gi, "\n");
+}
+
+function mergeText(original, edited) {
+  return original.replace(hideCodes(original), edited);
+}
+
+document.getElementById("file").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+
+  fileName = f.name;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      data = JSON.parse(r.result);
+      render();
+    } catch {
+      alert("JSON tidak valid");
+    }
+  };
+  r.readAsText(f);
+});
+
+function render() {
+  const out = document.getElementById("out");
+  out.innerHTML = "";
+
+  if (!data || !data.events) {
+    out.innerHTML = "<div class='notice'>events tidak ditemukan</div>";
+  } else {
+    for (const eid in data.events) {
+      const ev = data.events[eid];
+      if (!ev.pages) continue;
+
+      const pages = ev.pages;
+      for (const pid in pages) {
+        const page = pages[pid];
+        if (!page) continue;
+
+        for (const key in page) {
+          if (key.startsWith("message-") && typeof page[key] === "string") {
+            const original = page[key];
+
+            const box = document.createElement("div");
+            box.className = "block";
+
+            const p = document.createElement("div");
+            p.className = "path";
+            p.textContent = `Event ${eid} / Page ${pid} / ${key}`;
+
+            const ta = document.createElement("textarea");
+            ta.value = hideCodes(original);
+            ta.oninput = () => page[key] = mergeText(original, ta.value);
+
+            box.appendChild(p);
+            box.appendChild(ta);
+            out.appendChild(box);
+          }
+        }
+      }
+    }
+  }
+
+  renderCommonEvent();
+}
+
+function renderCommonEvent() {
+  const out = document.getElementById("out");
+  if (!data) return;
+
+  for (const key in data) {
+    if (!key.startsWith("common-")) continue;
+    const obj = data[key];
+
+    for (const k in obj) {
+      if (k.startsWith("message-") && typeof obj[k] === "string") {
+        const original = obj[k];
+
+        const box = document.createElement("div");
+        box.className = "block";
+
+        const p = document.createElement("div");
+        p.className = "path";
+        p.textContent = `Common ${key} / ${k}`;
+
+        const ta = document.createElement("textarea");
+        ta.value = hideCodes(original);
+        ta.oninput = () => obj[k] = mergeText(original, ta.value);
+
+        box.appendChild(p);
+        box.appendChild(ta);
+        out.appendChild(box);
+      }
+    }
+  }
+}
+
+function save() {
+  if (!data) return alert("Belum ada file");
+
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
+  );
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName.replace(/\.json$/i, "") + "-edited.json";
+  a.click();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberJSON — Single Editor</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single+Ink:wght@100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/lcd" rel="stylesheet">
+                
+
+<style>
+:root{
+  --accent:#ff2d95;
+  --accent2:#00f0ff;
+  --text:#e6eef8;
+  --btn-text:#fff;
+  --bg-image:none;
+}
+
+/* ===== THEME ===== */
+.theme-dark{
+  --accent:#960a90;
+  --accent2:#551955;
+  --text:#7c127c;
+  --btn-text:#fff;
+  --bg-image:url("https://cdn.jsdelivr.net/gh/pipisss34/Desember/from-PixAI-1958336945192439481-1.png");
+}
+.theme-pink{
+  --accent:#ff2dad;
+  --accent2:#fb72ed;
+  --text:#2a102a;
+  --btn-text:#000;
+  --bg-image:url("https://cdn.jsdelivr.net/gh/pipisss34/Desember/from-PixAI-1958688181602019806-2.png");
+}
+.theme-blue{
+  --accent:#00c8ff;
+  --accent2:#7cf3ff;
+  --text:#2a102a;
+  --btn-text:#000;
+  --bg-image:url("https://cdn.jsdelivr.net/gh/pipisss34/Desember/from-PixAI-1958691285347125548-3.png");
+}
+.theme-purple{
+  --accent:#c77dff;
+  --accent2:#ff9de2;
+  --text:#2a102a;
+  --btn-text:#000;
+  --bg-image:url("https://cdn.jsdelivr.net/gh/pipisss34/Desember/from-PixAI-1958702437652316283-1.png");
+}
+.theme-green{
+  --accent:#4cff9b;
+  --accent2:#a7ffcb;
+  --text:#2a102a;
+  --btn-text:#000;
+  --bg-image:url("https://cdn.jsdelivr.net/gh/pipisss34/Desember/from-PixAI-1958703601778319176-0.png");
+}
+.theme-red{
+  --accent:#ed0404;
+  --accent2:#fc5252;
+  --text:#2a102a;
+  --btn-text:#000;
+  --bg-image:url("https://cdn.jsdelivr.net/gh/pipisss34/Desember/from-PixAI-1958726784784405330-2.png");
+}
+.theme-gold{
+  --accent:#ffcc55;
+  --accent2:#ffe7a3;
+  --text:#2a102a;
+  --btn-text:#000;
+  --bg-image:url("https://cdn.jsdelivr.net/gh/pipisss34/Desember/from-PixAI-1958704674637681094-1.png");
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:12px;
+  font-family:'Roboto Mono',monospace;
+  background:
+    linear-gradient(#000a,#000a),
+    var(--bg-image) center/cover fixed;
+  color:var(--text);
+}
+
+header{
+  display:flex;
+  gap:14px;
+  align-items:center;
+  padding:14px;
+  background:#0009;
+  backdrop-filter:blur(8px);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.title{font-family:Orbitron;color:var(--accent);font-weight:700}
+.actions{margin-left:auto;display:flex;gap:8px}
+
+select,button{
+  border:none;
+  border-radius:8px;
+  padding:7px 12px;
+  font-weight:700;
+}
+select{background:#111;color:#eee}
+button{
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:var(--btn-text);
+}
+
+.container{max-width:900px;margin:16px auto}
+.drop{
+  border:2px dashed #333;
+  border-radius:10px;
+  padding:20px;
+  text-align:center;
+  cursor:pointer;
+  background:#0006;
+  font-family:'Bitcount Grid Single Ink',monospace;
+  font-size:20px;
+}
+.panel{
+  background:#0006;
+  backdrop-filter:blur(6px);
+  border-radius:10px;
+  padding:12px;
+  margin-top:14px;
+}
+.preview{font-size:12px;color:#bbb;margin-bottom:8px;white-space:pre-wrap}
+textarea{
+  width:100%;
+  min-height:120px;
+  background:#06040c;
+  color:#e6eef8;
+  border:1.5px solid var(--accent);
+  border-radius:6px;
+  padding:10px;
+}
+.meta{font-size:12px;color:#9aa0a6;margin-top:6px}
+.nav{display:flex;gap:10px;margin-top:10px}
+
+#progress{
+  font-family: 'LCD', monospace;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-shadow:
+    0 0 4px var(--accent),
+    0 0 10px var(--accent2);
+  animation: blinkDigit 1s steps(1,end) infinite;
+}
+
+@keyframes blinkDigit {
+  0%   { opacity: 1 }
+  49%  { opacity: 1 }
+  50%  { opacity: 0.2 }
+  100% { opacity: 1 }
+}
+
+#progress{
+  animation: blinkDigit 1.5s steps(1,end) infinite;
+}
+
+
+</style>
+</head>
+
+<body class="theme-dark">
+
+<header>
+  <div class="title">S!ngleBoX</div>
+  <div id="progress">0%</div>
+  <div class="actions">
+    <select id="theme">
+      <option value="theme-dark">Succubus born</option>
+      <option value="theme-pink">Sweet love</option>
+      <option value="theme-blue">Ocean light</option>
+      <option value="theme-purple">Milfy life</option>
+      <option value="theme-green">Nature day</option>
+      <option value="theme-red">Devil domain</option>
+      <option value="theme-gold">Gold rush</option>
+    </select>
+    <button id="saveBtn">Save</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="dropzone" class="drop">
+    Drop / pilih file JSON
+    <input type="file" id="fileInput" hidden accept="application/json">
+  </div>
+
+  <div class="panel">
+<div class="nav-top">
+  <button id="beforeBtn">Before</button>
+  <button id="backBtn">Back</button>
+</div>
+<p>
+    <div class="preview" id="preview">---</div>
+    <textarea id="editor"></textarea>
+    <div class="meta" id="filename">File: -</div>
+    <div class="meta" id="info">0 / 0</div>
+    <div class="meta" id="count">Total teks: 0</div>
+    <div class="nav">
+      <button id="nextBtn">Submit / Next</button>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+(() => {
+
+const WANTED = new Set([102,401,402,'102','401','402']);
+let rawJson=null, targets=[], index=0, originalFile='data.json';
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+const editor = document.getElementById('editor');
+const info = document.getElementById('info');
+const countEl = document.getElementById('count');
+const progress = document.getElementById('progress');
+const filenameEl = document.getElementById('filename');
+const beforeBtn = document.getElementById('beforeBtn');
+const backBtn   = document.getElementById('backBtn');
+
+function cleanText(t){
+  return t
+    //.replace(/\\[A-Za-z]+\[\d*\]/g,'')
+   // .replace(/\\\\/g,'\\')
+    .replace(/[{}()]/g,'')
+    .trim();
+}
+
+function mergeText(raw, translated){
+  let used=false;
+  return raw.replace(
+    /((?:\\[A-Za-z]+\[\d*\])*)([^\\]*)/g,
+    (m,codes,text)=>{
+      if(!text.trim()||used) return m;
+      used=true;
+      return codes+translated;
+    }
+  );
+}
+function walk(j){
+  if (Array.isArray(j)) {
+    j.forEach(walk);
+    return;
+  }
+
+  if (!j || typeof j !== 'object') return;
+
+  if (WANTED.has(j.code) && Array.isArray(j.parameters)) {
+    if (j.code === 102 && Array.isArray(j.parameters[0])) {
+      j.parameters[0].forEach((t,i)=>{
+        if (typeof t === 'string' && t.trim()) {
+          targets.push({obj:j, idx:i, code:102, raw:t});
+        }
+      });
+    }
+    else if (
+      (j.code === 401 || j.code === 402) &&
+      typeof j.parameters[0] === 'string' &&
+      j.parameters[0].trim()
+    ) {
+      targets.push({obj:j, idx:0, code:j.code, raw:j.parameters[0]});
+    }
+  }
+
+  // JANGAN scan parameters lagi
+  for (const k in j) {
+    if (k !== 'parameters') walk(j[k]);
+  }
+}
+
+
+function show(){
+  const t=targets[index];
+  preview.textContent=t.raw;
+  editor.value=cleanText(t.raw);
+  info.textContent=`${index+1} / ${targets.length} | code ${t.code}`;
+  countEl.textContent=`Total teks: ${targets.length}`;
+  progress.textContent =
+  Math.round(((index + 1) / targets.length) * 100) + '%';
+}nextBtn.onclick = () => {
+  if (!targets.length) return;
+
+  const t = targets[index];
+  const value = editor.value;
+
+  if (value) {
+    if (t.code === 102) {
+      t.obj.parameters[0][t.idx] = value;
+    } else {
+      t.obj.parameters[0] = value;
+    }
+
+    // update raw biar konsisten
+    t.raw = value;
+  }
+
+  if (index < targets.length - 1) {
+    index++;
+    show();
+  }
+};
+
+
+
+beforeBtn.onclick = () => {
+  if (!targets.length) return;
+  const t = targets[index];
+  editor.value = cleanText(t.raw);
+};
+
+backBtn.onclick = () => {
+  if (!targets.length) return;
+  if (index > 0) {
+    index--;
+    show();
+  }
+};
+
+dropzone.onclick=()=>fileInput.click();
+fileInput.onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  originalFile=f.name;
+  filenameEl.textContent='File: '+originalFile;
+  const r=new FileReader();
+  r.onload=()=>{
+    rawJson=JSON.parse(r.result);
+    targets=[];index=0;
+    walk(rawJson);
+    show();
+  };
+  r.readAsText(f);
+};
+
+saveBtn.onclick=()=>{
+  if(!rawJson) return alert('Belum load file');
+  const blob=new Blob([JSON.stringify(rawJson,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=originalFile.replace(/\.json$/i,'')+'-id.json';
+  a.click();
+};
+
+theme.onchange=e=>document.body.className=e.target.value;
+
+})();
+</script>
+</body>
+</html>

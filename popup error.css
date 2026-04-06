@@ -1,0 +1,55 @@
+<!--popup sementara -->
+<!-- Popup Error dengan Tombol Tutup & Tautan Klik -->
+<div id="errorPopup" style="
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+">
+  <div style="
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    position: relative;
+  ">
+    <!-- Tombol Tutup -->
+    <button onclick="document.getElementById('errorPopup').style.display='none'" style="
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #888;
+      cursor: pointer;
+      padding: 0;
+    ">×</button>
+
+    <!-- Isi Pesan -->
+    <h3 style="color: #dc2626; margin-top: 0;">⚠️ Website Sedang Error</h3>
+    <p style="line-height: 1.5; margin-bottom: 20px; color: #00008B;"> <!-- Ubah #333 jadi warna yang diinginkan -->
+      Mohon maaf atas ketidaknyamanannya. Sementara itu, silakan kunjungi situs utama melalui tautan berikut:
+    </p>
+    <a href="https://projectarsip.netlify.app/" target="_blank" style="
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #1E3A8A;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    ">
+      Klik ke Situs Project Arsip
+    </a>
+  </div>
+</div>
